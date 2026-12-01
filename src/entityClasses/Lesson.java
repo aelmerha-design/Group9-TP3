@@ -73,6 +73,12 @@ public class Lesson {
 
 	/** Effort spent on this lesson in person hours. Needed for the epic that merges time and effort data. */
 	private double effortHours = 0;
+	
+	/** Combined time spent on a lesson. Needed for the epic that merges time and effort data. */
+	private double combinedTimeHours = 0;
+	
+	/** Combined effort spent on a lesson. Needed for the epic that merges time and effort data */
+	private double combinedEffortHours = 0;
 
 	/** Whether the contributor can see the statistics. Needed for the epic that shows or hides statistics. */
 	private boolean statsVisible = false;
@@ -191,26 +197,6 @@ public class Lesson {
 		this.experience = experience == null ? "" : experience.trim();
 	}
   /**
-	 * this checks the search terms for Epic 2. There can be at most 10 terms,
-	 * each 2-40 characters, with no repeats.
-	 * Tested by SearchTermTests.validTerms and SearchTermTests.invalidTerms.
-	 * 
-	 * @param terms the terms separated by commas
-	 * @return true if the terms are valid, otherwise false
-	 */
-	public static boolean isValidSearchTerms(String terms) {
-		if (terms == null) return false;
-		ArrayList<String> seen = new ArrayList<String>();
-		for (String t : terms.split(",")) {
-			String term = t.trim().toLowerCase();
-			if (term.isEmpty()) continue;
-			if (term.length() < 2 || term.length() > 40 || seen.contains(term)) return false;
-			seen.add(term);
-		}
-		return seen.size() <= 10;
-	}
-
-  /**
 	 * Validates the optional experience information. Experience may be empty
 	 * but it cannot exceed the 2000 character limit
 	 * 
@@ -273,6 +259,26 @@ public class Lesson {
 	/** @param effortHours the new effort in person hours */
 	public void setEffortHours(double effortHours) {
 		this.effortHours = effortHours;
+	}
+	
+	/** @return the combined time in hours */
+	public double getCombinedTimeHours() {
+	    return combinedTimeHours;
+	}
+	
+	/** @param time the combined time in hours */
+	public void setCombinedTimeHours(double time) {
+	    combinedTimeHours = time;
+	}
+
+	/** @return the combined effort in person-hours */
+	public double getCombinedEffortHours() {
+	    return combinedEffortHours;
+	}
+
+	/** @param effort the combined effort in person-hours */
+	public void setCombinedEffortHours(double effort) {
+	    combinedEffortHours = effort;
 	}
 
 	/** @return true if the contributor can see the statistics */

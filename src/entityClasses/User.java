@@ -28,6 +28,7 @@ public class User {
     private boolean adminRole;
     private boolean role1;
     private boolean role2;
+    private boolean role3;
     private int id;
     /**
      * Sets the curator role for Epics 5 and 6.
@@ -77,7 +78,7 @@ public class User {
      */
     // Constructor to initialize a new User object with userName, password, and role.
     public User(String userName, String password, String fn, String mn, String ln, String pfn, 
-    		String ea, boolean r1, boolean r2, boolean r3, int id) {
+    		String ea, boolean r1, boolean r2, boolean r3, boolean r4, int id) {
         this.userName = userName;
         this.password = password;
         this.firstName = fn;
@@ -88,6 +89,7 @@ public class User {
         this.adminRole = r1;
         this.role1 = r2;
         this.role2 = r3;
+        this.role3 = r4;
         this.id = id;
     }
 
@@ -131,6 +133,19 @@ public class User {
     // Sets the role2 user.
     public void setRole2User(boolean role) {
     	this.role2=role;
+    }
+    
+    /*****
+     * <p> Method: void setRole3User(boolean role) </p>
+     * 
+     * <p> Description: This setter defines the role3 attribute. </p>
+     * 
+     * @param role is a boolean that specifies if this user in playing role3.
+     * 
+     */
+    // Sets the role2 user.
+    public void setRole3User(boolean role) {
+    	this.role3=role;
     }
 
     /*****
@@ -273,6 +288,17 @@ public class User {
      */
     // Gets the current value of the role2 attribute.
     public boolean getNewRole2() { return role2; }
+    
+    /*****
+     * <p> Method: String getRole3() </p>
+     * 
+     * <p> Description: This getter returns the value of the role3 attribute. </p>
+     * 
+     * @return a String of "TRUE" or "FALSE" based on state of the attribute
+	 *
+     */
+    // Gets the current value of the role3 attribute.
+    public boolean getNewRole3() { return role3; }
 
         
     /*****

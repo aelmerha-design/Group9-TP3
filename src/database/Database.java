@@ -58,6 +58,7 @@ public class Database {
 	private boolean currentAdminRole;
 	private boolean currentNewRole1;
 	private boolean currentNewRole2;
+	private boolean currentNewRole3;
 	private int currentUserId;
 
 	/*******
@@ -116,11 +117,14 @@ public class Database {
 				+ "adminRole BOOL DEFAULT FALSE, "
 				+ "newRole1 BOOL DEFAULT FALSE, "
 				+ "newRole2 BOOL DEFAULT FALSE, "
+				+ "newRole3 BOOL DEFAULT FALSE, "
 		        + "oneTimePasscode VARCHAR(255))";
 
 		statement.execute(userTable);
 		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS "
 		        + "oneTimePasscode VARCHAR(255)");
+		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS "
+		        + "newRole3 BOOL DEFAULT FALSE");
 		
 		// Create the invitation codes table
 	    String invitationCodesTable = "CREATE TABLE IF NOT EXISTS InvitationCodes ("
@@ -151,9 +155,11 @@ public class Database {
 	    statement.execute("ALTER TABLE lessons ADD COLUMN IF NOT EXISTS "
 	            + "effortHours DOUBLE DEFAULT 0 NOT NULL");
 	    statement.execute("ALTER TABLE lessons ADD COLUMN IF NOT EXISTS "
-	            + "statsVisible BOOLEAN DEFAULT FALSE NOT NULL");
+	            + "combinedTimeHours DOUBLE DEFAULT 0 NOT NULL");
 	    statement.execute("ALTER TABLE lessons ADD COLUMN IF NOT EXISTS "
-	            + "searchTerms VARCHAR(500) DEFAULT '' NOT NULL");
+	            + "combinedEffortHours DOUBLE DEFAULT 0 NOT NULL");
+	    statement.execute("ALTER TABLE lessons ADD COLUMN IF NOT EXISTS "
+	            + "statsVisible BOOLEAN DEFAULT FALSE NOT NULL");
 	    // each experience is saved as its own row so new ones do not replace old ones
 	    String experienceTable = "CREATE TABLE IF NOT EXISTS experiences ("
 				+ "id INT AUTO_INCREMENT PRIMARY KEY, "
@@ -218,8 +224,8 @@ public class Database {
  */
 	public void register(User user) throws SQLException {
 		String insertUser = "INSERT INTO userDB (userName, password, firstName, middleName, "
-				+ "lastName, preferredFirstName, emailAddress, adminRole, newRole1, newRole2) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				+ "lastName, preferredFirstName, emailAddress, adminRole, newRole1, newRole2, newRole3) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		try (PreparedStatement pstmt = connection.prepareStatement(insertUser, Statement.RETURN_GENERATED_KEYS)) {
 			currentUsername = user.getUserName();
 			pstmt.setString(1, currentUsername);
@@ -250,6 +256,9 @@ public class Database {
 			
 			currentNewRole2 = user.getNewRole2();
 			pstmt.setBoolean(10, currentNewRole2);
+			
+			currentNewRole3 = user.getNewRole3();
+			pstmt.setBoolean(11, currentNewRole3);
 			
 			pstmt.executeUpdate();
 
@@ -316,7 +325,7 @@ public class Database {
 	public String getUserDetailsList() {
 		String users = "";
 		String query = "SELECT userName, firstName, middleName, lastName, "
-				+ "emailAddress, adminRole, newRole1, newRole2 FROM userDB";
+				+ "emailAddress, adminRole, newRole1, newRole2, newRole3 FROM userDB";
 
 		try (PreparedStatement pstmt = connection.prepareStatement(query);
 				ResultSet rs = pstmt.executeQuery()) {
@@ -327,6 +336,8 @@ public class Database {
 				if (rs.getBoolean("newRole1"))
 					roles += (roles.isEmpty() ? "" : ", ") + "Editor";
 				if (rs.getBoolean("newRole2"))
+					roles += (roles.isEmpty() ? "" : ", ") + "Curator";
+				if (rs.getBoolean("newRole3"))
 					roles += (roles.isEmpty() ? "" : ", ") + "Viewer";
 
 				users += "Username: " + rs.getString("userName")
@@ -496,6 +507,32 @@ public class Database {
 		return false;
 	}
 	
+	/*******
+	 * <p> Method: boolean loginRole3(User user) </p>
+	 * 
+	 * <p> Description: Check to see that a user with the specified username, password, and role
+	 * 		is the same as a row in the table for the username, password, and role. </p>
+	 * 
+	 * @param user specifies the specific user that should be logged in playing the Viewer role.
+	 * 
+	 * @return true if the specified user has been logged in as an Student else false.
+	 * 
+	 */
+	// Validates a viewer user's login credentials.
+	public boolean loginRole3(User user) {
+		String query = "SELECT * FROM userDB WHERE userName = ? AND password = ? AND "
+				+ "newRole3 = TRUE";
+		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+			pstmt.setString(1, user.getUserName());
+			pstmt.setString(2, user.getPassword());
+			ResultSet rs = pstmt.executeQuery();
+			return rs.next();
+		} catch  (SQLException e) {
+		       e.printStackTrace();
+		}
+		return false;
+	}
+	
 	
 	/*******
 	 * <p> Method: boolean doesUserExist(User user) </p>
@@ -542,6 +579,7 @@ public class Database {
 		if (user.getAdminRole()) numberOfRoles++;
 		if (user.getNewRole1()) numberOfRoles++;
 		if (user.getNewRole2()) numberOfRoles++;
+		if (user.getNewRole3()) numberOfRoles++;
 		return numberOfRoles;
 	}	
 
@@ -1026,9 +1064,10 @@ public class Database {
 	    	currentLastName = rs.getString(6);
 	    	currentPreferredFirstName = rs.getString(7);
 	    	currentEmailAddress = rs.getString(8);
-	    	currentAdminRole = rs.getBoolean(9);
-	    	currentNewRole1 = rs.getBoolean(10);
-	    	currentNewRole2 = rs.getBoolean(11);
+	    	currentAdminRole = rs.getBoolean("adminRole");
+	    	currentNewRole1 = rs.getBoolean("newRole1");
+	    	currentNewRole2 = rs.getBoolean("newRole2");
+	    	currentNewRole3 = rs.getBoolean("newRole3");
 			return true;
 	    } catch (SQLException e) {
 			return false;
@@ -1083,7 +1122,7 @@ public class Database {
 				return false;
 			}
 		}
-		if (role.compareTo("Viewer") == 0) {
+		if (role.compareTo("Curator") == 0) {
 			String query = "UPDATE userDB SET newRole2 = ? WHERE username = ?";
 			try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 				pstmt.setString(1, value);
@@ -1093,6 +1132,21 @@ public class Database {
 					currentNewRole2 = true;
 				else
 					currentNewRole2 = false;
+				return true;
+			} catch (SQLException e) {
+				return false;
+			}
+		}
+		if (role.compareTo("Viewer") == 0) {
+			String query = "UPDATE userDB SET newRole3 = ? WHERE username = ?";
+			try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+				pstmt.setString(1, value);
+				pstmt.setString(2, username);
+				pstmt.executeUpdate();
+				if (value.compareTo("true") == 0)
+					currentNewRole3 = true;
+				else
+					currentNewRole3 = false;
 				return true;
 			} catch (SQLException e) {
 				return false;
@@ -1211,6 +1265,16 @@ public class Database {
 	 *  
 	 */
 	public boolean getCurrentNewRole2() { return currentNewRole2;};
+	
+	/*******
+	 * <p> Method: boolean getCurrentNewRole3() </p>
+	 * 
+	 * <p> Description: Get the current user's Viewer role attribute.</p>
+	 * 
+	 * @return true if this user plays a Viewer role, else false
+	 *  
+	 */
+	public boolean getCurrentNewRole3() { return currentNewRole3;};
 
 	
 	/*******
@@ -1263,7 +1327,7 @@ public class Database {
 	 */
 	// these prepared statements keep the lesson text separate from SQL and the generated keys provide the identification given by the database
 	public int createLesson(Lesson lesson) throws SQLException {
-		String sql = "INSERT INTO lessons (ownerId, title, problem, solution, experience) VALUES (?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO lessons (ownerId, title, problem, solution, experience, timeHours, effortHours) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
 		try (PreparedStatement query = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			query.setInt(1, lesson.getOwnerId());
@@ -1271,6 +1335,8 @@ public class Database {
 			query.setString(3, lesson.getProblem());
 			query.setString(4, lesson.getSolution());
 			query.setString(5, lesson.getExperience());
+			query.setDouble(6, lesson.getTimeHours());
+			query.setDouble(7, lesson.getEffortHours());
 			query.executeUpdate();
 
 			try (ResultSet result = query.getGeneratedKeys()) {
@@ -1302,8 +1368,9 @@ public class Database {
 		lesson.setExperienceLocked(result.getBoolean("experienceLocked"));
 		lesson.setTimeHours(result.getDouble("timeHours"));
 		lesson.setEffortHours(result.getDouble("effortHours"));
+		lesson.setCombinedTimeHours(result.getDouble("combinedTimeHours"));
+		lesson.setCombinedEffortHours(result.getDouble("combinedEffortHours"));
 		lesson.setStatsVisible(result.getBoolean("statsVisible"));
-		lesson.setSearchTerms(result.getString("searchTerms"));
 		return lesson;
 	}
 
@@ -1356,13 +1423,15 @@ public class Database {
 
 	// this updates the selected lesson without changing its identification
 	public boolean updateLesson(Lesson lesson) throws SQLException {
-		String sql = "UPDATE lessons SET title = ?, problem = ?, solution = ?, experience = ? WHERE id = ?";
+		String sql = "UPDATE lessons SET title = ?, problem = ?, solution = ?, experience = ?, timeHours = ?, effortHours = ? WHERE id = ?";
 		try (PreparedStatement query = connection.prepareStatement(sql)) {
 			query.setString(1, lesson.getTitle());
 			query.setString(2, lesson.getProblem());
 			query.setString(3, lesson.getSolution());
 			query.setString(4, lesson.getExperience());
-			query.setInt(5, lesson.getId());
+			query.setDouble(5, lesson.getTimeHours());
+			query.setDouble(6, lesson.getEffortHours());
+			query.setInt(7, lesson.getId());
 			return query.executeUpdate() == 1;
 		}
 	}
@@ -1500,28 +1569,11 @@ public class Database {
 	 */
 	public boolean updateLessonStatistics(int lessonId, double timeHours,
 	        double effortHours) throws SQLException {
-	    String sql = "UPDATE lessons SET timeHours = ?, effortHours = ? WHERE id = ?";
+	    String sql = "UPDATE lessons SET combinedTimeHours = ?, combinedEffortHours = ? WHERE id = ?";
 	    try (PreparedStatement query = connection.prepareStatement(sql)) {
 	        query.setDouble(1, timeHours);
 	        query.setDouble(2, effortHours);
 	        query.setInt(3, lessonId);
-	        return query.executeUpdate() == 1;
-	    }
-	}
-
-	/**
-	 * this saves the search terms a curator approved for Epic 2.
-	 * Tested by SearchTermTests.curatorSavesTerms.
-	 * @param lessonId the lesson to change
-	 * @param searchTerms the terms separated by commas
-	 * @return true if a lesson was updated
-	 * @throws SQLException if saving fails
-	 */
-	public boolean updateSearchTerms(int lessonId, String searchTerms) throws SQLException {
-	    String sql = "UPDATE lessons SET searchTerms = ? WHERE id = ?";
-	    try (PreparedStatement query = connection.prepareStatement(sql)) {
-	        query.setString(1, searchTerms);
-	        query.setInt(2, lessonId);
 	        return query.executeUpdate() == 1;
 	    }
 	}

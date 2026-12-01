@@ -11,6 +11,7 @@ module FoundationsF26 {
 	requires java.sql;
 	requires javafx.fxml;
 	requires junit;
+	opens entityClasses to junit;
 	opens guiLessons to junit;
 	opens applicationMain to javafx.graphics, javafx.fxml;
 }

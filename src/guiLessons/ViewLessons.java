@@ -1,4 +1,4 @@
-package guiLessons;
+	package guiLessons;
 
 import java.sql.SQLException;
 import javafx.geometry.Pos;
@@ -20,6 +20,7 @@ import javafx.stage.Stage;
 import entityClasses.Lesson;
 import entityClasses.LessonList;
 import entityClasses.User;
+import entityClasses.LessonStatistics;
 
 /**
  * <p> Title: ViewLessons Class. </p>
@@ -66,6 +67,10 @@ public class ViewLessons {
 	protected static TextArea text_Solution = new TextArea();
 	/** Input for optional experience details. */
 	protected static TextArea text_Experience = new TextArea();
+	/** Input for time spent in hours. */
+	protected static TextField text_Time = new TextField();
+	/** Input for total effort in person-hours. */
+	protected static TextField text_Effort = new TextField();
 	/** Lesson list whose selection is used by controller actions. */
 	protected static ListView<Lesson> list_Lessons = new ListView<Lesson>();
 	/** Reusable dialog for validation, selection, and database errors. */
@@ -90,6 +95,8 @@ public class ViewLessons {
 	private static Button button_ShowStatistics = new Button("Show statistics");
 	/** this hides statistics from the lesson's contributor. */
 	private static Button button_HideStatistics = new Button("Hide statistics");
+	/** Button to combine statistics from selected lessons. */
+	private static Button button_CombineStatistics = new Button("Combine statistics");
 	
 	/** Lesson field selected AI editing. */
 	protected static ComboBox<String> combo_AIField = new ComboBox<>();
@@ -98,13 +105,15 @@ public class ViewLessons {
 	
 	/** Requests an AI rewrite of the selected field. */
 	protected static Button button_AIEdit = new Button("AI Edit");
-	/** Search terms for Epic 2. */
-	protected static TextField text_SearchTerms = new TextField();
-	/** Requests AI search terms for Epic 2. */
-	protected static Button button_SuggestTerms = new Button("Suggest Terms");
-	/** Saves the search terms for Epic 2. */
-	protected static Button button_SaveTerms = new Button("Save Terms");
 	
+	/** Button to create new lessons. */
+	private static Button button_Create = new Button("Create");
+	/** Button to read lessons. */
+	private static Button button_Read = new Button("Read");
+	/** Button to update existing lessons. */
+	private static Button button_Update = new Button("Update");
+	/** Button to delete lessons. */
+	private static Button button_Delete = new Button("Delete");
 	
 	/**
 	 * Opens the lesson page, creating its widgets on the first call. Saves the
@@ -126,13 +135,11 @@ public class ViewLessons {
 		currentUser = user;
 		// NOTE: update this for Curator in TP3
 		boolean admin = currentUser.getAdminRole() || currentUser.getCuratorRole();
+		boolean edit = admin || currentUser.getNewRole1();
 		combo_AIField.setVisible(admin);
 		combo_AIField.setManaged(admin);
 		button_AIEdit.setVisible(admin);
 		button_AIEdit.setManaged(admin);
-		button_SuggestTerms.setVisible(admin);
-		button_SaveTerms.setVisible(admin);
-		text_SearchTerms.setEditable(admin);
 		
 		for (Button button : new Button[] {
 			button_TitleLock,
@@ -142,9 +149,18 @@ public class ViewLessons {
 			button_LockSelected,
 			button_UnlockSelected,
 			button_ShowStatistics,
-			button_HideStatistics }) {
+			button_HideStatistics, 
+			button_CombineStatistics }) {
 				button.setVisible(admin);
 				button.setManaged(admin);
+			}
+		
+		for (Button button : new Button[] {
+			    button_Create,
+			    button_Update,
+			    button_Delete }) {
+			    button.setVisible(edit);
+			    button.setManaged(edit);
 			}
 		refreshList();
 
@@ -174,7 +190,7 @@ public class ViewLessons {
 	/** Creates the reusable scene, lays out its controls, and connects controller actions. */
 	private ViewLessons() {
 		Pane theRootPane = new Pane();
-		theLessonsScene = new Scene(theRootPane, width, Math.max(height, 700));
+		theLessonsScene = new Scene(theRootPane, width, Math.max(height, 660));
 		Label label_PageTitle = new Label("Lessons Learned");
 		setupLabelUI(label_PageTitle, 28, width, 0, 5);
 		label_PageTitle.setAlignment(Pos.CENTER);
@@ -211,19 +227,28 @@ public class ViewLessons {
 		Label label_Solution = new Label("Solution");
 		setupLabelUI(label_Solution, 16, 420, 350, 280);
 		setupTextAreaUI(text_Solution, 350, 305);
-		Label label_Experience = new Label("Experience: what, how, time, team effort (optional)");
+		Label label_Experience = new Label("Experience: what, how (optional)");
 		setupLabelUI(label_Experience, 14, 430, 350, 390);
 		setupTextAreaUI(text_Experience, 350, 415);
-		Button button_Create = new Button("Create");
+		text_Experience.setPrefHeight(45);
+		Label label_Time = new Label("Time (hours)");
+		setupLabelUI(label_Time, 13, 200, 350, 460);
+		text_Time.setLayoutX(350);
+		text_Time.setLayoutY(480);
+		text_Time.setPrefWidth(200);
+		text_Time.setPromptText("0.0");
+		Label label_Effort = new Label("Effort (person-hours)");
+		setupLabelUI(label_Effort, 13, 200, 570, 460);
+		text_Effort.setLayoutX(570);
+		text_Effort.setLayoutY(480);
+		text_Effort.setPrefWidth(210);
+		text_Effort.setPromptText("0.0");
 		setupButtonUI(button_Create, 95, 350, 520);
 		button_Create.setOnAction((event) -> { ControllerLessons.createLesson(); });
-		Button button_Read = new Button("Read");
 		setupButtonUI(button_Read, 95, 460, 520);
 		button_Read.setOnAction((event) -> { ControllerLessons.readLesson(); });
-		Button button_Update = new Button("Update");
 		setupButtonUI(button_Update, 95, 570, 520);
 		button_Update.setOnAction((event) -> { ControllerLessons.updateLesson(); });
-		Button button_Delete = new Button("Delete");
 		setupButtonUI(button_Delete, 95, 680, 520);
 		button_Delete.setOnAction((event) -> { ControllerLessons.deleteLesson(); });
 		Button button_Subset = new Button("Show selected");
@@ -257,6 +282,9 @@ public class ViewLessons {
 		button_ShowStatistics.setOnAction(event -> ControllerLessons.setStatsVisible(true));
 		setupButtonUI(button_HideStatistics, 145, 520, 560);
 		button_HideStatistics.setOnAction(event -> ControllerLessons.setStatsVisible(false));
+		setupButtonUI(button_CombineStatistics, 300, 20, 610);
+		button_CombineStatistics.setOnAction(event -> ControllerLessons.combineStatistics());
+		button_CombineStatistics.disableProperty().bind(javafx.beans.binding.Bindings.size(list_Lessons.getSelectionModel().getSelectedItems()).lessThan(2));
 		setupLabelUI(label_Statistics, 13, 0, 350, 500);
 		label_Statistics.setPrefWidth(430);
 		label_Statistics.setWrapText(true);
@@ -268,24 +296,16 @@ public class ViewLessons {
 		
 		setupButtonUI(button_AIEdit, 100, 570, 610);
 		button_AIEdit.setOnAction(event -> ControllerLessons.editWithAI());
-		text_SearchTerms.setLayoutX(350);
-		text_SearchTerms.setLayoutY(650);
-		text_SearchTerms.setPrefWidth(170);
-		text_SearchTerms.setPromptText("Search terms");
-		setupButtonUI(button_SuggestTerms, 135, 530, 650);
-		button_SuggestTerms.setOnAction(event -> ControllerLessons.suggestSearchTerms());
-		setupButtonUI(button_SaveTerms, 115, 675, 650);
-		button_SaveTerms.setOnAction(event -> ControllerLessons.saveSearchTerms());
 		
 		
 		theRootPane.getChildren().addAll(label_PageTitle, label_UserDetails, line_Separator,
 				text_Search, button_Search, label_List, list_Lessons, label_Title, text_Title, label_Problem, text_Problem,
-				label_Solution, text_Solution, label_Experience, text_Experience,
-				button_Create, button_Read, button_Update, button_Delete, button_Subset,
+				label_Solution, text_Solution, label_Experience, text_Experience, label_Time, text_Time, label_Effort,
+				text_Effort, button_Create, button_Read, button_Update, button_Delete, button_Subset,
 				button_All, button_Remove, button_Back, combo_AIField, button_AIEdit, button_TitleLock, button_ProblemLock,
 				button_SolutionLock, button_ExperienceLock, button_LockSelected,
 				button_UnlockSelected, label_Statistics, button_ShowStatistics,
-				button_HideStatistics, text_SearchTerms, button_SuggestTerms, button_SaveTerms);
+				button_HideStatistics, button_CombineStatistics);
 	}
 	/**
 	 * Replaces the displayed list with lessons belonging to the current user 
@@ -341,6 +361,31 @@ public class ViewLessons {
 		alertError.setContentText(message);
 		alertError.showAndWait();
 	}
+	
+	/**
+	 * Displays the combined time and effort statistics
+	 * for the selected lesson instances.
+	 *
+	 * @param stats the calculated statistical summary
+	 */
+	protected static void showStatistics(LessonStatistics stats) {
+		Alert dialog = new Alert(AlertType.INFORMATION);
+		
+		dialog.setTitle("Combined Statistics");
+		dialog.setHeaderText("Statistics for " + stats.getInstanceCount() + " lesson instances");
+		dialog.setContentText(String.format(
+				"Total time: %.2f hours%n"
+				+ "Total effort: %.2f person-hours%n"
+				+ "Average time: %.2f hours%n"
+				+ "Average effort: %.2f person-hours",
+				stats.getTotalTime(),
+				stats.getTotalEffort(),
+				stats.getAverageTime(),
+				stats.getAverageEffort()));
+		
+		dialog.showAndWait();
+	}
+	
 	/**
 	 * Copies a lesson's values into the form, or clears all fields for {@code null}.
 	 * Also displays whether a field is locked or not, disabling fields
@@ -354,25 +399,31 @@ public class ViewLessons {
 		text_Problem.setText(lesson == null ? "" : lesson.getProblem());
 		text_Solution.setText(lesson == null ? "" : lesson.getSolution());
 		text_Experience.setText(lesson == null ? "" : lesson.getExperience());
-		text_SearchTerms.setText(lesson == null ? "" : lesson.getSearchTerms());
 
 		boolean admin = currentUser != null && (currentUser.getAdminRole() || currentUser.getCuratorRole());
+		boolean edit = currentUser != null && (admin || currentUser.getNewRole1());
 
-		text_Title.setEditable(lesson == null || admin || !lesson.isTitleEffectivelyLocked());
+		text_Title.setEditable(edit && (lesson == null || admin || !lesson.isTitleEffectivelyLocked()));
 		button_TitleLock.setText(lesson != null && lesson.isTitleEffectivelyLocked() ? "🔒" : "🔓");
 		button_TitleLock.setDisable(lesson == null);
 
-		text_Problem.setEditable(lesson == null || admin || !lesson.isProblemEffectivelyLocked());
+		text_Problem.setEditable(edit && (lesson == null || admin || !lesson.isProblemEffectivelyLocked()));
 		button_ProblemLock.setText(lesson != null && lesson.isProblemEffectivelyLocked() ? "🔒" : "🔓");
 		button_ProblemLock.setDisable(lesson == null);
 
-		text_Solution.setEditable(lesson == null || admin || !lesson.isSolutionEffectivelyLocked());
+		text_Solution.setEditable(edit && (lesson == null || admin || !lesson.isSolutionEffectivelyLocked()));
 		button_SolutionLock.setText(lesson != null && lesson.isSolutionEffectivelyLocked() ? "🔒" : "🔓");
 		button_SolutionLock.setDisable(lesson == null);
 
-		text_Experience.setEditable(lesson == null || admin || !lesson.isExperienceEffectivelyLocked());
+		text_Experience.setEditable(edit && (lesson == null || admin || !lesson.isExperienceEffectivelyLocked()));
 		button_ExperienceLock.setText(lesson != null && lesson.isExperienceEffectivelyLocked() ? "🔒" : "🔓");
 		button_ExperienceLock.setDisable(lesson == null);
+		
+		text_Time.setText(lesson == null ? "" : String.valueOf(lesson.getTimeHours()));
+		text_Effort.setText(lesson == null ? "" : String.valueOf(lesson.getEffortHours()));
+		text_Time.setEditable(text_Experience.isEditable());
+		text_Effort.setEditable(text_Experience.isEditable());
+		
 		label_Statistics.setText(ModelLessons.statisticsText(lesson, currentUser));
 		button_ShowStatistics.setDisable(lesson == null);
 		button_HideStatistics.setDisable(lesson == null);

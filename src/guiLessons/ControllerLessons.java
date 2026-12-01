@@ -7,6 +7,7 @@ import entityClasses.Lesson;
 import entityClasses.LessonList;
 import javafx.concurrent.Task;
 import javafx.scene.control.TextInputControl;
+import entityClasses.LessonStatistics;
 
 /**
  * <p> Title: ControllerLessons Class. </p>
@@ -32,9 +33,14 @@ public class ControllerLessons {
 	 * @return a lesson containing the current form values
 	 */
 	private static Lesson lessonFromFields(int id, int ownerId) {
-		return new Lesson(id, ownerId, ViewLessons.text_Title.getText(),
+		Lesson lesson = new Lesson(id, ownerId, ViewLessons.text_Title.getText(),
 				ViewLessons.text_Problem.getText(), ViewLessons.text_Solution.getText(),
 				ViewLessons.text_Experience.getText());
+		String time = ViewLessons.text_Time.getText().trim();
+	    String effort = ViewLessons.text_Effort.getText().trim();
+	    lesson.setTimeHours(time.isEmpty() ? 0 : Double.parseDouble(time));
+	    lesson.setEffortHours(effort.isEmpty() ? 0 : Double.parseDouble(effort));
+		return lesson;
 	}
 
 	/**
@@ -42,15 +48,19 @@ public class ControllerLessons {
 	 * Displays an error if validation or saving fails.
 	 */
 	protected static void createLesson() {
-		Lesson lesson = lessonFromFields(0, ViewLessons.currentUser.getUserId());
-		String errorMessage = ModelLessons.validateLesson(lesson);
-		if (!errorMessage.isEmpty()) {
-			ViewLessons.showError(errorMessage);
-			return;
-		}
 		try {
-			ModelLessons.createLesson(lesson);
+			Lesson lesson = lessonFromFields(0, ViewLessons.currentUser.getUserId());
+			String errorMessage = ModelLessons.validateLesson(lesson);
+			if (!errorMessage.isEmpty()) {
+				ViewLessons.showError(errorMessage);
+				return;
+			}
+			ModelLessons.createLesson(lesson, ViewLessons.currentUser);
 			ViewLessons.refreshList();
+		} catch (NumberFormatException e) {
+			ViewLessons.showError("Time and effort must be valid numbers.");
+		} catch (SecurityException e) {
+		    ViewLessons.showError(e.getMessage());
 		} catch (SQLException e) {
 			ViewLessons.showError("Could not save the lesson. Please try again.");
 		}
@@ -104,6 +114,8 @@ public class ControllerLessons {
 
 			if (ModelLessons.updateLesson(lesson, ViewLessons.currentUser)) ViewLessons.refreshList();
 			else ViewLessons.showError("Select a lesson that exists");
+		} catch (NumberFormatException e) {
+			ViewLessons.showError("Time and effort must be valid numbers");
 		} catch (SecurityException e) {
 			ViewLessons.showError(e.getMessage());
 		} catch (SQLException e) {
@@ -223,6 +235,24 @@ public class ControllerLessons {
 			ViewLessons.showError("Could not change the lesson locks. Please try again.");
 		}
 	}
+	
+	/**
+	 * Combines time and effort statistics from the selected lessons
+	 * and displays the resulting statistical summary.
+	 */
+	protected static void combineStatistics() {
+		List<Lesson> selected = new ArrayList<>(ViewLessons.list_Lessons.getSelectionModel().getSelectedItems());
+		
+		try {
+			LessonStatistics stats = ModelLessons.combineStatistics(selected, ViewLessons.currentUser);
+			ViewLessons.showStatistics(stats);
+		} catch (SecurityException | IllegalArgumentException e) {
+			ViewLessons.showError(e.getMessage());
+		} catch (SQLException e) {
+			ViewLessons.showError("Could not save combined statistics.");
+		}
+	}
+	
 	/**
 	 * this handles the Epic 5 show/hide buttons using ModelLessons.
 	 * it is manually tested by showing and hiding statistics on the lesson screen.
@@ -377,60 +407,10 @@ public class ControllerLessons {
 	    
 	    
 	     }
+	}
+	    	 
+	    
+	    	 
+	     
 	
-	/**
-	 * this puts AI search terms in the search terms box for Epic 2 so the curator
-	 * can review them before saving.
-	 * Manually tested through the Suggest Terms button.
-	 */
-	protected static void suggestSearchTerms() {
-		Lesson selected = ViewLessons.list_Lessons.getSelectionModel().getSelectedItem();
-		if (selected == null) {
-			ViewLessons.showError("Select a lesson first");
-			return;
-		}
-		ViewLessons.button_SuggestTerms.setDisable(true);
-		Task<String> task = new Task<>() {
-			@Override
-			protected String call() throws Exception {
-				return LessonAIService.suggestSearchTerms(selected.getTitle(), selected.getProblem());
-			}
-		};
-		task.setOnSucceeded(event -> {
-			ViewLessons.button_SuggestTerms.setDisable(false);
-			ViewLessons.text_SearchTerms.setText(task.getValue());
-		});
-		task.setOnFailed(event -> {
-			ViewLessons.button_SuggestTerms.setDisable(false);
-			ViewLessons.showError(task.getException().getMessage());
-		});
-		Thread thread = new Thread(task);
-		thread.setDaemon(true);
-		thread.start();
-	}
 
-	/**
-	 * this saves the search terms box on the selected lesson for Epic 2.
-	 * Manually tested through the Save Terms button.
-	 */
-	protected static void saveSearchTerms() {
-		Lesson selected = ViewLessons.list_Lessons.getSelectionModel().getSelectedItem();
-		if (selected == null) {
-			ViewLessons.showError("Select a lesson first");
-			return;
-		}
-		try {
-			String error = ModelLessons.saveSearchTerms(selected.getId(),
-					ViewLessons.text_SearchTerms.getText(), ViewLessons.currentUser);
-			if (!error.isEmpty()) {
-				ViewLessons.showError(error);
-				return;
-			}
-			selected.setSearchTerms(ViewLessons.text_SearchTerms.getText());
-		} catch (SecurityException e) {
-			ViewLessons.showError(e.getMessage());
-		} catch (SQLException e) {
-			ViewLessons.showError("Could not save the search terms. Try again");
-		}
-	}
-}
