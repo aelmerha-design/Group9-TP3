@@ -130,7 +130,7 @@ public class ControllerFirstAdmin {
 		if (adminPassword1.compareTo(adminPassword2) == 0) {
         	// Create the passwords and proceed to the user home page
         	User user = new User(adminUsername, adminPassword1, "", "", "", "", "", true, false, 
-        			false, 0);
+        			false, false, 0);
             try {
             	// Create a new User object with admin role and register in the database
             	theDatabase.register(user);

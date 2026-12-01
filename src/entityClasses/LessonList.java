@@ -130,8 +130,7 @@ public class LessonList {
 		/**
 		 * Creates a new subset containing lessons where the title, problem
 		 * ,solution, or experience information contains the specified keyword.
-		 * The original list remains unchanged. this also checks the Epic 2 search terms.
-		 * Tested by SearchTermTests.searchUsesTerms.
+		 * The original list remains unchanged
 		 * 
 		 * @param keyword the text to search for
 		 * @return a new LessonList containing matching lessons
@@ -141,7 +140,7 @@ public class LessonList {
 			String key = keyword == null ? "" : keyword.trim().toLowerCase();
 			for (Lesson lesson : lessons) {
 				String text = (lesson.getTitle() + " " + lesson.getProblem() + " " + lesson.getSolution() + " "
-						+ lesson.getExperience() + " " + lesson.getSearchTerms()).toLowerCase();
+						+ lesson.getExperience()).toLowerCase();
 				if (text.contains(key)) subset.addLesson(lesson);
 			}
 			return subset;

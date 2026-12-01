@@ -80,7 +80,7 @@ public class ViewRole1Home {
 	
 
 	private static Scene theViewRole1HomeScene;	// The shared Scene each invocation populates
-	protected static final int theRole = 2;		// Admin: 1; Role1: 2; Role2: 3
+	protected static final int theRole = 2;		// Admin: 1; Contributor: 2; Curator: 3; Viewer: 4;
 
 	/*-*******************************************************************************************
 

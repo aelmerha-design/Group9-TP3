@@ -195,8 +195,8 @@ public class CuratorTests {
 
         saved = ModelLessons.setStatsVisible(lessonId, true, curator);
         assertTrue(saved.isStatsVisible());
-        assertEquals(4, saved.getTimeHours(), 0.001);
-        assertEquals(8, saved.getEffortHours(), 0.001);
+        assertEquals(4, saved.getCombinedTimeHours(), 0.001);
+        assertEquals(8, saved.getCombinedEffortHours(), 0.001);
         assertEquals("Combined time: 4.0 hours | Combined effort: 8.0 person-hours",
                 ModelLessons.statisticsText(saved, contributor));
 

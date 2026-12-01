@@ -27,6 +27,7 @@ public class LessonTestingAutomation {
 	private static File restartFile;
 	private static String actualError;
 	private static int testOwnerId;
+	private static User user;
 	private static final String titleError = "Enter a title that is between 1-100 characters";
 	private static final String problemError = "Enter a problem that is between 1-2000 characters";
 	private static final String solutionError = "Enter a solution that is between 1-2000 characters";
@@ -51,7 +52,7 @@ public class LessonTestingAutomation {
 	public void start(Stage stage) {
 		try {
 			FoundationsMain.database.connectToDatabase();
-			User user = new User("HW2 Tests", "", "", "", "", "", "", false, false, false, 0);
+			user = new User("HW2 Tests", "", "", "", "", "", "", false, true, false, false, 0);
 			testOwnerId = user.getUserId();
 			ViewLessons.displayLessons(stage, user);
 			// Run after JavaFX starts so error dialogs can be opened and checked.
@@ -179,7 +180,7 @@ public class LessonTestingAutomation {
 				ViewLessons.list_Lessons.getItems().isEmpty() && ModelLessons.readLesson(savedId) != null);
 		// the generated variations of the sample test a large list without typing 1,000 forms
 		for (int i = 1; i < 1000; i++)
-			ModelLessons.createLesson(new Lesson(0, testOwnerId, "CRUD diagram lesson " + i, problem, solution, ""));
+			ModelLessons.createLesson(new Lesson(0, testOwnerId, "CRUD diagram lesson " + i, problem, solution, ""), user);
 		ViewLessons.refreshList();
 		performTestCase(8, "All 1,000 entries can be read", ModelLessons.readLessons(ViewLessons.currentUser).getLessons().size() == 1000
 				&& ViewLessons.list_Lessons.getItems().size() == 1000);

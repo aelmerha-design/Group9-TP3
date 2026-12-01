@@ -99,33 +99,6 @@ public class LessonAIService {
 
 	
 
-	/** 
-	 * Requests search terms for a lesson without saving them (Epic 2)
-	 * Input validation tested by SearchTermTests.aiRejectsBlankTitle
-	 * Live suggestions are checked manually through the Suggest Terms button
-	 * 
-	 * @param title the lesson title
-	 * @param problem the lesson problem
-	 * @return the suggested terms separated by commas
-	 * 
-	 * @throws IllegalArgumentException if the title is null or blank
-	 * @throws IllegalStateException if the key is missing
-	 * @throws Exception if the API request fails
-	 */
-	public static String suggestSearchTerms(String title, String problem) throws Exception {
-		if (title == null || title.isBlank()) {
-			throw new IllegalArgumentException("Select a lesson before requesting search terms");
-		}
-		if (!isConfigured()) {
-			throw new IllegalStateException("Set GROQ_API_KEY before using AI search terms");
-		}
-		List<ChatMessage> messages = new ArrayList<>();
-		messages.add(new ChatMessage("user", title + "\n" + problem));
-		String prompt = "Suggest up to 10 search terms, each 2 to 40 characters, that would help "
-				+ "someone find this lesson. Return only the terms separated by commas.";
-		return extractAssistantMessage(postToGroq(buildRequestBody(messages, prompt))).trim();
-	}
-
 	// === HTTP plumbing
 	// ========================================================================
 	

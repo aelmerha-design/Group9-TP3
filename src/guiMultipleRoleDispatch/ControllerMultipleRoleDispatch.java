@@ -71,10 +71,18 @@ public class ControllerMultipleRoleDispatch {
 					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theUser);
 			
 		// See if Role2
-		} else if (role.compareTo("Viewer") == 0) {
+		} else if (role.compareTo("Curator") == 0) {
 			
 			// It is Role 2 Role
 			guiRole2.ViewRole2Home.displayRole2Home(
+					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theStage, 
+					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theUser);
+		
+		// See if Role3
+		} else if (role.compareTo("Viewer") == 0) {
+			
+			// It is Role 3 Role
+			guiRole3.ViewRole3Home.displayRole3Home(
 					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theStage, 
 					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theUser);
 			

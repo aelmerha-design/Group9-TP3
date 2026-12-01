@@ -112,7 +112,8 @@ public class ViewMultipleRoleDispatch {
 		list.add("<Select a role>");
 		if (theDatabase.getCurrentAdminRole()) list.add("Admin");
 		if (theDatabase.getCurrentNewRole1()) list.add("Editor");
-		if (theDatabase.getCurrentNewRole2()) list.add("Viewer");
+		if (theDatabase.getCurrentNewRole2()) list.add("Curator");
+		if (theDatabase.getCurrentNewRole3()) list.add("Viewer");
 		combobox_SelectRole.setItems(FXCollections.observableArrayList(list));
 
 		// Populate the dynamic aspects of the GUI with the data from the user and the current

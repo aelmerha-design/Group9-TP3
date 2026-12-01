@@ -133,6 +133,8 @@ public class ControllerAddRemoveRoles {
 		if (!theDatabase.getCurrentNewRole1())
 			ViewAddRemoveRoles.addList.add("Editor");
 		if (!theDatabase.getCurrentNewRole2())
+			ViewAddRemoveRoles.addList.add("Curator");
+		if (!theDatabase.getCurrentNewRole3())
 			ViewAddRemoveRoles.addList.add("Viewer");
 
 		// Create the list of roles that could be removed for the currently selected user (e.g., Do
@@ -144,6 +146,8 @@ public class ControllerAddRemoveRoles {
 		if (theDatabase.getCurrentNewRole1())
 			ViewAddRemoveRoles.removeList.add("Editor");
 		if (theDatabase.getCurrentNewRole2())
+			ViewAddRemoveRoles.removeList.add("Curator");
+		if (theDatabase.getCurrentNewRole3())
 			ViewAddRemoveRoles.removeList.add("Viewer");
 		
 		// Create the list or roles that the user currently has with proper use of a comma between
@@ -169,6 +173,16 @@ public class ControllerAddRemoveRoles {
 
 		// Roles 2 - It could be at the head of the list or later in the list
 		if (theDatabase.getCurrentNewRole2()) {
+			if (notTheFirst)
+				theCurrentRoles += ", Curator"; 
+			else {
+				theCurrentRoles += "Curator";
+				notTheFirst = true;
+			}
+		}
+		
+		// Roles 3 - It could be at the head of the list or later in the list
+		if (theDatabase.getCurrentNewRole3()) {
 			if (notTheFirst)
 				theCurrentRoles += ", Viewer"; 
 			else {

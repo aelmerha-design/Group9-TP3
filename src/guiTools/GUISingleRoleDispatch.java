@@ -82,6 +82,8 @@ public class GUISingleRoleDispatch {
 			guiRole1.ViewRole1Home.displayRole1Home(ps, user);
 		} else if (user.getNewRole2()) {
 			guiRole2.ViewRole2Home.displayRole2Home(ps, user);
+		} else if (user.getNewRole3()) {
+			guiRole3.ViewRole3Home.displayRole3Home(ps, user);
 		} else {
 			// Invalid role
 			System.out.println("*** ERROR *** GUISingleRoleDispatch was asked to dispatch to " +

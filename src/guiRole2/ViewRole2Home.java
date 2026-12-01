@@ -80,7 +80,7 @@ public class ViewRole2Home {
 	protected static User theUser;				// The current logged in User
 	
 	private static Scene theRole2HomeScene;		// The shared Scene each invocation populates
-	protected static final int theRole = 3;		// Admin: 1; Role1: 2; Role2: 3
+	protected static final int theRole = 3;		// Admin: 1; Contributor: 2; Curator: 3; Viewer: 4;
 
 	/*-*******************************************************************************************
 
@@ -126,7 +126,7 @@ public class ViewRole2Home {
 		label_UserDetails.setText("User: " + theUser.getUserName());// Set the username
 
 		// Set the title for the window, display the page, and wait for the Admin to do something
-		theStage.setTitle("CSE 360 Foundations: Viewer Home Page");
+		theStage.setTitle("CSE 360 Foundations: Curator Home Page");
 		theStage.setScene(theRole2HomeScene);						// Set this page onto the stage
 		theStage.show();											// Display it to the user
 	}
